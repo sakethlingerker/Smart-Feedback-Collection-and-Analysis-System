@@ -603,7 +603,9 @@ class EnhancedDashboard {
 
     async loadRecentFeedbacks() {
         try {
-            const response = await fetch("api/feedback?per_page=10");
+            const response = await fetch("api/feedback?per_page=10", {
+                headers: window.authManager.getAuthHeaders()
+            });
 
             if (!response.ok) {
                 throw new Error("Failed to fetch recent feedbacks");

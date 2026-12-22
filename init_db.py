@@ -27,6 +27,11 @@ def init_database():
         db.create_all()
         print("✅ Created new tables with updated schema")
         
+        if not Config.ADMIN_EMAIL or not Config.ADMIN_PASSWORD:
+            raise RuntimeError(
+                "ADMIN_EMAIL and ADMIN_PASSWORD environment variables must be set before running init_db.py."
+            )
+
         # Check if admin user exists
         admin_user = User.query.filter_by(email=Config.ADMIN_EMAIL).first()
         
@@ -41,7 +46,6 @@ def init_database():
             db.session.commit()
             print("✅ Admin user created:")
             print(f"   Email: {Config.ADMIN_EMAIL}")
-            print(f"   Password: {Config.ADMIN_PASSWORD}")
             print("   Please change the password after first login!")
         else:
             print("✅ Admin user already exists")

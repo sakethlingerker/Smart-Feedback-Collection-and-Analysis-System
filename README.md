@@ -69,7 +69,7 @@ A full‑stack web application to collect user feedback, run instant sentiment a
 
 ### **6. Data Export & Reporting**
 
-- Multiple export formats: **CSV**, **PDF**, **JSON**
+- Multiple export formats: **CSV** and **JSON**
 - Automated report generation
 - Download functionality for offline analysis
 
@@ -156,7 +156,7 @@ A full‑stack web application to collect user feedback, run instant sentiment a
 3. ***Sentiment Analysis*** → Processed using VADER + TextBlob NLP
 4. ***Database Storage*** → Results stored in SQLite database
 5. ***Admin Dashboard*** → Data visualized using Chart.js
-6. ***Report Generation*** → Export as CSV or PDF
+6. ***Report Generation*** → Export as CSV or JSON
 
 ---
 
@@ -164,8 +164,7 @@ A full‑stack web application to collect user feedback, run instant sentiment a
 
 ### 🧠 Sentiment Analysis
 
-- **Multi-model approach:** VADER → TextBlob → Custom Rules
-- **Accuracy:** 92.3% achieved
+- **Multi-model approach:** VADER (raw text preserving punctuation/casing) → TextBlob → Custom Rules
 - **Processing Speed:** Real-time processing within 1.8 seconds
 
 ### 📈 Real-time Dashboard
@@ -176,9 +175,9 @@ A full‑stack web application to collect user feedback, run instant sentiment a
 
 ### 🔒 Security Features
 
-- **Authentication:** JWT-based authentication
-- **Password Protection:** Hashing with bcrypt
-- **Access Control:** Role-based user permissions
+- **Authentication:** JWT-based authentication (`PyJWT`, `HS256`)
+- **Password Protection:** Salted password hashing via `werkzeug.security` (`generate_password_hash` / `check_password_hash`)
+- **Access Control:** Role-based user permissions (`Guest`, `User`, `Admin`)
 - **Data Safety:** Input validation and sanitization
 
 ---
@@ -221,17 +220,27 @@ A full‑stack web application to collect user feedback, run instant sentiment a
 
 ## 🔌 API Endpoints
 
-| Method | Endpoint               | Description         | Access |
-| ------ | ---------------------- | ------------------- | ------ |
-| POST   | `/api/auth/register` | Register new user   | Public |
-| POST   | `/api/auth/login`    | User login          | Public |
-| GET    | `/api/auth/me`       | Get current user    | Auth   |
-| POST   | `/api/feedback`      | Submit feedback     | Auth   |
-| GET    | `/api/user/feedback` | Get user's feedback | Auth   |
-| GET    | `/api/feedback`      | Get all feedback    | Admin  |
-| GET    | `/api/analytics`     | Dashboard metrics   | Admin  |
-| GET    | `/api/wordcloud`     | Word cloud data     | Admin  |
-| GET    | `/api/export/csv`    | Export as CSV       | Admin  |
+| Method | Endpoint               | Description           | Access       |
+| ------ | ---------------------- | --------------------- | ------------ |
+| POST   | `/api/auth/register`   | Register new user     | Public       |
+| POST   | `/api/auth/login`      | User login            | Public       |
+| POST   | `/api/feedback`        | Submit feedback       | Guest / Auth |
+| GET    | `/api/user/feedback`   | Get user's feedback   | Auth         |
+| GET    | `/api/feedback`        | Get all feedback      | Admin        |
+| DELETE | `/api/feedback/<id>`   | Delete feedback entry | Admin        |
+| GET    | `/api/feedback/stats`  | Feedback statistics   | Admin        |
+| GET    | `/api/analytics`       | Dashboard metrics     | Admin        |
+| GET    | `/api/wordcloud`       | Word cloud data       | Admin        |
+| GET    | `/api/export/csv`      | Export as CSV         | Admin        |
+| GET    | `/api/export/json`     | Export as JSON        | Admin        |
+| GET    | `/api/test-email`      | Send test alert email | Admin        |
+| GET    | `/api/health`          | Health check          | Public       |
+
+## 🧪 Testing
+
+```bash
+python -m pytest -v
+```
 
 ---
 

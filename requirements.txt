@@ -11,8 +11,6 @@ requests==2.31.0
 # Sentiment Analysis & NLP
 textblob==0.17.1
 nltk==3.8.1
-transformers==4.30.0
-  # For Hugging Face models. For CPU-only: torch==2.0.1+cpu --find-links https://download.pytorch.org/whl/torch_stable.html
 
 # Image and Data Visualization
 pillow==9.5.0

@@ -130,7 +130,7 @@ def api_home():
         "message": "Smart Feedback System API", 
         "version": "2.0",
         "features": [
-            "Hugging Face sentiment analysis",
+            "NLTK VADER and TextBlob sentiment analysis",
             "WordCloud visualization", 
             "Email notifications",
             "Mobile-responsive design"
@@ -150,9 +150,9 @@ def register():
             logger.error("  Registration failed: Email and password required")
             return jsonify({"error": "Email and password are required"}), 400
         
-        # Validate email
+        # Validate email (syntax/normalization only so offline/CI tests and local domains work)
         try:
-            valid = validate_email(data['email'])
+            valid = validate_email(data['email'], check_deliverability=False)
             email = valid.email
         except EmailNotValidError as e:
             logger.error(f"  Registration failed: Invalid email address")
@@ -307,7 +307,9 @@ def submit_feedback(current_user):
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/feedback', methods=['GET'])
-def get_all_feedback():
+@token_required
+@admin_required
+def get_all_feedback(current_user):
     try:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 10, type=int)
@@ -354,7 +356,9 @@ def get_user_feedback(current_user):
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/feedback/<int:feedback_id>', methods=['DELETE'])
-def delete_feedback(feedback_id):
+@token_required
+@admin_required
+def delete_feedback(current_user, feedback_id):
     try:
         feedback = Feedback.query.get_or_404(feedback_id)
         db.session.delete(feedback)
@@ -632,7 +636,9 @@ def generate_wordcloud(current_user):
 # ==================== STATS & EXPORT ROUTES ====================
 
 @app.route('/api/feedback/stats', methods=['GET'])
-def get_feedback_stats():
+@token_required
+@admin_required
+def get_feedback_stats(current_user):
     """Get detailed statistics for dashboard"""
     try:
         total_feedbacks = Feedback.query.count()
@@ -790,7 +796,9 @@ def health_check():
         }), 500
 
 @app.route('/api/test-email', methods=['GET'])
-def test_email():
+@token_required
+@admin_required
+def test_email(current_user):
     """Test email configuration"""
     try:
         from email_notifier import send_negative_feedback_alert

@@ -43,22 +43,22 @@ class FixedSentimentAnalyzer:
             return self.fallback_analysis(text)
     
     def analyze_with_vader(self, text):
-        """Analyze sentiment using VADER"""
+        """Analyze sentiment using VADER on raw text to preserve punctuation and casing."""
         if not self.sia:
             logger.warning(" VADER not available, falling back to TextBlob")
-            return self.analyze_with_textblob(text)
-        
+            return self.analyze_with_textblob(self.clean_text(text))
+
         try:
             scores = self.sia.polarity_scores(text)
             compound = scores['compound']
-            
+
             if compound >= 0.05:
                 sentiment = 'positive'
             elif compound <= -0.05:
                 sentiment = 'negative'
             else:
                 sentiment = 'neutral'
-                
+
             return {
                 'sentiment': sentiment,
                 'polarity': compound,
@@ -68,7 +68,7 @@ class FixedSentimentAnalyzer:
             }
         except Exception as e:
             logger.error(f" VADER analysis failed: {e}")
-            return self.analyze_with_textblob(text)
+            return self.analyze_with_textblob(self.clean_text(text))
     
     def fallback_analysis(self, text):
         """Simple fallback sentiment analysis"""
@@ -106,28 +106,28 @@ class FixedSentimentAnalyzer:
         return text.lower()
     
     def analyze_sentiment(self, text):
-        """Main sentiment analysis method"""
+        """Main sentiment analysis method: raw text for VADER, cleaned text for TextBlob/fallback."""
         cleaned_text = self.clean_text(text)
-        
+
         # Log analysis attempt
         logger.info(f"🔍 Analyzing text: '{cleaned_text[:50]}...'")
-        
-        # Try VADER first, then TextBlob, then fallback
+
+        # Try VADER first (raw text preserves punctuation/casing), then TextBlob, then fallback
         try:
             if self.sia:
                 logger.info("🎯 Attempting VADER analysis...")
-                result = self.analyze_with_vader(cleaned_text)
+                result = self.analyze_with_vader(text)
             else:
                 logger.info("🎯 Attempting TextBlob analysis...")
                 result = self.analyze_with_textblob(cleaned_text)
-                
+
             logger.info(f" {result['method'].upper()} analysis completed")
-            
+
         except Exception as e:
             logger.error(f" All sentiment analysis methods failed: {e}")
             result = self.fallback_analysis(cleaned_text)
             logger.info(" Fallback analysis completed")
-        
+
         result['cleaned_text'] = cleaned_text
         return result
 
